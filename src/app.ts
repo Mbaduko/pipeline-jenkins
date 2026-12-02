@@ -1,10 +1,8 @@
 import express, { Application, NextFunction, Request, Response } from 'express';
 import healthRouter from './routes/health';
-import { collectDefaultMetrics,register } from 'prom-client';
+import { registry } from './metrics/registry';
 
 const app: Application = express();
-
-collectDefaultMetrics()
 
 app.disable('x-powered-by');
 app.use(express.json());
@@ -15,19 +13,18 @@ app.get('/', (_req: Request, res: Response) => {
   res.json({ message: 'Hello from pipeline-jenkins' });
 });
 
-app.get('/metrics', async (req, res) => {
+app.get('/metrics', async (_req: Request, res: Response, next: NextFunction) => {
   try {
-    res.set('Content-Type', register.contentType);
-    res.end(await register.metrics());
+    res.set('Content-Type', registry.contentType);
+    res.end(await registry.metrics());
   } catch (err) {
-    res.status(500).end(err);
+    next(err);
   }
 });
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ error: 'Not Found' });
 });
-
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
