@@ -1,10 +1,12 @@
 import express, { Application, NextFunction, Request, Response } from 'express';
 import healthRouter from './routes/health';
 import { registry } from './metrics/registry';
+import { httpMetricsMiddleware } from './metrics/http';
 
 const app: Application = express();
 
 app.disable('x-powered-by');
+app.use(httpMetricsMiddleware);
 app.use(express.json());
 
 app.use('/health', healthRouter);
