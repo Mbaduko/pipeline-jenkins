@@ -1,4 +1,5 @@
 import { NodeSDK } from '@opentelemetry/sdk-node';
+import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import { ATTR_SERVICE_NAME } from '@opentelemetry/semantic-conventions';
 
@@ -8,7 +9,12 @@ export const sdk = new NodeSDK({
   resource: resourceFromAttributes({
     [ATTR_SERVICE_NAME]: process.env.OTEL_SERVICE_NAME ?? 'pipeline-jenkins',
   }),
-  instrumentations: [],
+  instrumentations: [
+    getNodeAutoInstrumentations({
+      // fs creates a span for every file access, which is noise for this app
+      '@opentelemetry/instrumentation-fs': { enabled: false },
+    }),
+  ],
 });
 
 sdk.start();
