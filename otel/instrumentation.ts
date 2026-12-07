@@ -1,14 +1,15 @@
-import { ConsoleMetricExporter, PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
+import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { HttpInstrumentation } from '@opentelemetry/instrumentation-http';
 import { ExpressInstrumentation } from '@opentelemetry/instrumentation-express';
+import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
 
-const metricExporter: ConsoleMetricExporter = new ConsoleMetricExporter();
+const metricExporter = new OTLPMetricExporter();
 
 const metricReader = new PeriodicExportingMetricReader({
   exporter: metricExporter,
-  exportIntervalMillis: 5000,
-  exportTimeoutMillis: 5000,
+  exportIntervalMillis: 15000,
+  exportTimeoutMillis: 15000,
 });
 
 const sdk = new NodeSDK({
