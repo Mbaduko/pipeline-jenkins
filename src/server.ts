@@ -8,7 +8,7 @@ const server = app.listen(PORT, () => {
 
 const shutdown = (signal: string): void => {
   console.log(`${signal} received, shutting down gracefully`);
-  server.close(() => process.exit(0));
+  server.close(() => console.log('Server closed'));
 };
 
 process.on('SIGTERM', () => shutdown('SIGTERM'));
