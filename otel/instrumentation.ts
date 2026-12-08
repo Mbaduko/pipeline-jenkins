@@ -10,6 +10,15 @@ import {
 } from '@opentelemetry/sdk-trace';
 // import { SimpleSpanProcessor } from '@opentelemetry/sdk-trace';
 
+const telemetryEndpoints = [
+  process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT,
+  process.env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT,
+];
+
+const IGNORED_HOSTS = telemetryEndpoints
+  .filter((url): url is string => Boolean(url))
+  .map((url) => new URL(url).hostname);
+
 const metricExporter = new OTLPMetricExporter();
 const traceExporter = new OTLPTraceExporter()
 // const consoleTraceExporter = new ConsoleSpanExporter()
@@ -34,7 +43,15 @@ const sdk = new NodeSDK({
     traceProcessor,
     // new SimpleSpanProcessor({exporter:consoleTraceExporter})
   ],
-  instrumentations: [new HttpInstrumentation(), new ExpressInstrumentation()],
+  instrumentations: [
+    new HttpInstrumentation({
+      ignoreOutgoingRequestHook: (options) => {
+        const host = options.hostname ?? options.host ?? '';
+        return IGNORED_HOSTS.includes(host)
+      }
+    }),
+    new ExpressInstrumentation()
+  ],
 });
 
 sdk.start();
