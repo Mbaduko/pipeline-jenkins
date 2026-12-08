@@ -3,8 +3,16 @@ import { NodeSDK } from '@opentelemetry/sdk-node';
 import { HttpInstrumentation } from '@opentelemetry/instrumentation-http';
 import { ExpressInstrumentation } from '@opentelemetry/instrumentation-express';
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
+import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
+import {
+  BatchSpanProcessor,
+  // ConsoleSpanExporter
+} from '@opentelemetry/sdk-trace';
+// import { SimpleSpanProcessor } from '@opentelemetry/sdk-trace';
 
 const metricExporter = new OTLPMetricExporter();
+const traceExporter = new OTLPTraceExporter()
+// const consoleTraceExporter = new ConsoleSpanExporter()
 
 const metricReader = new PeriodicExportingMetricReader({
   exporter: metricExporter,
@@ -12,8 +20,20 @@ const metricReader = new PeriodicExportingMetricReader({
   exportTimeoutMillis: 15000,
 });
 
+const traceProcessor = new BatchSpanProcessor({
+  exporter:traceExporter,
+  maxExportBatchSize:20,
+  maxQueueSize: 1000,
+  scheduledDelayMillis: 15000
+})
+
+
 const sdk = new NodeSDK({
   metricReaders: [metricReader],
+  spanProcessors: [
+    traceProcessor,
+    // new SimpleSpanProcessor({exporter:consoleTraceExporter})
+  ],
   instrumentations: [new HttpInstrumentation(), new ExpressInstrumentation()],
 });
 
