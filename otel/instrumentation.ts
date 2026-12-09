@@ -8,6 +8,7 @@ import {
   BatchSpanProcessor,
   // ConsoleSpanExporter
 } from '@opentelemetry/sdk-trace';
+// import { ConsoleMetricExporter } from '@opentelemetry/sdk-metrics';
 // import { SimpleSpanProcessor } from '@opentelemetry/sdk-trace';
 
 const telemetryEndpoints = [
@@ -21,7 +22,15 @@ const IGNORED_HOSTS = telemetryEndpoints
 
 const metricExporter = new OTLPMetricExporter();
 const traceExporter = new OTLPTraceExporter()
+
+// const consoleMetricExporter = new ConsoleMetricExporter()
 // const consoleTraceExporter = new ConsoleSpanExporter()
+
+// const consoleReader = new PeriodicExportingMetricReader({
+//   exporter: consoleMetricExporter,
+//   exportIntervalMillis: 15000,
+//   exportTimeoutMillis: 15000,
+// });
 
 const metricReader = new PeriodicExportingMetricReader({
   exporter: metricExporter,
@@ -38,7 +47,10 @@ const traceProcessor = new BatchSpanProcessor({
 
 
 const sdk = new NodeSDK({
-  metricReaders: [metricReader],
+  metricReaders: [
+    metricReader,
+    // consoleReader
+  ],
   spanProcessors: [
     traceProcessor,
     // new SimpleSpanProcessor({exporter:consoleTraceExporter})
