@@ -4,6 +4,9 @@ import { HttpInstrumentation } from '@opentelemetry/instrumentation-http';
 import { ExpressInstrumentation } from '@opentelemetry/instrumentation-express';
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
+import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-http';
+import { BatchLogRecordProcessor } from '@opentelemetry/sdk-logs';
+import { PinoInstrumentation } from '@opentelemetry/instrumentation-pino';
 import {
   BatchSpanProcessor,
   // ConsoleSpanExporter
@@ -14,6 +17,7 @@ import {
 const telemetryEndpoints = [
   process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT,
   process.env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT,
+  process.env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT,
 ];
 
 const IGNORED_HOSTS = telemetryEndpoints
@@ -22,6 +26,7 @@ const IGNORED_HOSTS = telemetryEndpoints
 
 const metricExporter = new OTLPMetricExporter();
 const traceExporter = new OTLPTraceExporter()
+const logExporter = new OTLPLogExporter();
 
 // const consoleMetricExporter = new ConsoleMetricExporter()
 // const consoleTraceExporter = new ConsoleSpanExporter()
@@ -45,6 +50,10 @@ const traceProcessor = new BatchSpanProcessor({
   scheduledDelayMillis: 15000
 })
 
+const logProcessor = new BatchLogRecordProcessor({
+  exporter: logExporter,
+});
+
 
 const sdk = new NodeSDK({
   metricReaders: [
@@ -55,6 +64,7 @@ const sdk = new NodeSDK({
     traceProcessor,
     // new SimpleSpanProcessor({exporter:consoleTraceExporter})
   ],
+  logRecordProcessors: [logProcessor],
   instrumentations: [
     new HttpInstrumentation({
       ignoreOutgoingRequestHook: (options) => {
@@ -62,7 +72,9 @@ const sdk = new NodeSDK({
         return IGNORED_HOSTS.includes(host)
       }
     }),
-    new ExpressInstrumentation()
+    new ExpressInstrumentation(),
+    // Adds trace_id/span_id to pino logs and sends them to the log processor above
+    new PinoInstrumentation(),
   ],
 });
 
