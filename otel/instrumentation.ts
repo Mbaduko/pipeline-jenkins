@@ -47,11 +47,16 @@ const traceProcessor = new BatchSpanProcessor({
   exporter:traceExporter,
   maxExportBatchSize:20,
   maxQueueSize: 1000,
-  scheduledDelayMillis: 15000
+  scheduledDelayMillis: 15000,
+  exportTimeoutMillis:5000
 })
 
 const logProcessor = new BatchLogRecordProcessor({
   exporter: logExporter,
+  maxExportBatchSize:20,
+  maxQueueSize: 1000,
+  scheduledDelayMillis: 15000,
+  exportTimeoutMillis:5000
 });
 
 
