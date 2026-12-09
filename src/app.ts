@@ -1,5 +1,6 @@
 import express, { Application, NextFunction, Request, Response } from 'express';
 import healthRouter from './routes/health';
+import { logger } from './logger';
 
 const app: Application = express();
 
@@ -8,7 +9,8 @@ app.use(express.json());
 
 app.use('/health', healthRouter);
 
-app.get('/', (_req: Request, res: Response) => {
+app.get('/', (req: Request, res: Response) => {
+  logger.info({ method: req.method, path: req.originalUrl }, 'Home route requested');
   res.json({ message: 'Hello from pipeline-jenkins' });
 });
 
